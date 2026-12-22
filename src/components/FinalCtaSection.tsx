@@ -8,8 +8,8 @@ import {
 import { Reveal } from './Reveal';
 
 interface FinalCtaSectionProps {
-  propertySize: PropertySize;
-  propertyType: PropertyType;
+  propertySize: PropertySize | null;
+  propertyType: PropertyType | null;
   onBookClick: () => void;
 }
 
@@ -19,7 +19,9 @@ export function FinalCtaSection({
   onBookClick,
 }: FinalCtaSectionProps) {
   const whatsappUrl = buildWhatsAppUrl(
-    buildBookingMessage({ property: propertySize, propertyType })
+    propertySize && propertyType
+      ? buildBookingMessage({ property: propertySize, propertyType })
+      : 'Hello Jalsa Home Cleaning, I would like to book a cleaning service.'
   );
 
   return (

@@ -20,8 +20,8 @@ import {
 import { Reveal } from './Reveal';
 
 interface PriceCalculatorProps {
-  propertySize: PropertySize;
-  propertyType: PropertyType;
+  propertySize: PropertySize | null;
+  propertyType: PropertyType | null;
   onChangeSize: (size: PropertySize) => void;
   onChangeType: (type: PropertyType) => void;
 }
@@ -62,11 +62,30 @@ export function PriceCalculator({
   const [location, setLocation] = useState('');
   const [preferredDate, setPreferredDate] = useState('');
   const [copied, setCopied] = useState(false);
+  const [showValidation, setShowValidation] = useState(false);
 
+  const step1Ref = useRef<HTMLDivElement | null>(null);
   const step2Ref = useRef<HTMLDivElement | null>(null);
   const step3Ref = useRef<HTMLDivElement | null>(null);
+  const addressRef = useRef<HTMLInputElement | null>(null);
+  const dateRef = useRef<HTMLInputElement | null>(null);
 
-  const scrollToStep = (el: HTMLElement | null) => {
+  // Local calendar date (YYYY-MM-DD) so min date is accurate in user's timezone
+  const now = new Date();
+  const todayISO = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
+    2,
+    '0'
+  )}-${String(now.getDate()).padStart(2, '0')}`;
+
+  const sizeMissing = propertySize === null;
+  const typeMissing = propertyType === null;
+  const addressMissing = location.trim() === '';
+  const isPastDate = preferredDate.trim() !== '' && preferredDate < todayISO;
+  const dateMissing = preferredDate.trim() === '' || isPastDate;
+  const isComplete =
+    !sizeMissing && !typeMissing && !addressMissing && !dateMissing;
+
+  const scrollToStep = (el: HTMLElement | null, focusTarget?: HTMLElement | null) => {
     if (!el) return;
     window.setTimeout(() => {
       const header = document.querySelector('header');
@@ -80,6 +99,11 @@ export function PriceCalculator({
         top: Math.max(0, targetTop),
         behavior: prefersReduced ? 'auto' : 'smooth',
       });
+      if (focusTarget) {
+        window.setTimeout(() => {
+          focusTarget.focus({ preventScroll: true });
+        }, prefersReduced ? 0 : 350);
+      }
     }, 90);
   };
 
@@ -90,20 +114,38 @@ export function PriceCalculator({
 
   const handleSelectType = (type: PropertyType) => {
     onChangeType(type);
-    scrollToStep(step3Ref.current);
+    scrollToStep(propertySize ? step3Ref.current : step1Ref.current);
   };
 
-  const totalPrice = EXACT_PRICING[propertySize][propertyType];
-  const formattedPrice = formatINR(totalPrice);
-  const message = buildBookingMessage({
-    property: propertySize,
-    propertyType,
-    location,
-    preferredDate,
-  });
-  const whatsappUrl = buildWhatsAppUrl(message);
+  const handleIncompleteClick = () => {
+    setShowValidation(true);
+    if (sizeMissing) {
+      scrollToStep(step1Ref.current);
+    } else if (typeMissing) {
+      scrollToStep(step2Ref.current);
+    } else if (addressMissing) {
+      scrollToStep(addressRef.current, addressRef.current);
+    } else if (dateMissing) {
+      scrollToStep(dateRef.current, dateRef.current);
+    }
+  };
+
+  const totalPrice =
+    propertySize && propertyType ? EXACT_PRICING[propertySize][propertyType] : null;
+  const formattedPrice = totalPrice !== null ? formatINR(totalPrice) : null;
+  const message =
+    propertySize && propertyType
+      ? buildBookingMessage({
+          property: propertySize,
+          propertyType,
+          location,
+          preferredDate,
+        })
+      : '';
+  const whatsappUrl = isComplete ? buildWhatsAppUrl(message) : '#pricing';
 
   const handleCopy = async () => {
+    if (!isComplete) return;
     try {
       await navigator.clipboard.writeText(message);
       setCopied(true);
@@ -151,19 +193,24 @@ export function PriceCalculator({
             {/* Left Selection Controls */}
             <div className="lg:col-span-7 flex flex-col gap-9">
               {/* Step 1: Property Size */}
-              <div>
+              <div ref={step1Ref} className="scroll-mt-24">
                 <div className="flex items-center gap-3 mb-4">
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#0066E0] text-white text-xs font-bold">
+                  <span
+                    className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-white text-xs font-bold transition-colors ${
+                      showValidation && sizeMissing ? 'bg-red-500' : 'bg-[#0066E0]'
+                    }`}
+                  >
                     1
                   </span>
                   <h3 className="font-display text-xl font-semibold text-white">
-                    Select property size
+                    Select property size <span className="text-[#7AEFFF]">*</span>
                   </h3>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {SIZES.map((item) => {
                     const active = propertySize === item.value;
+                    const invalid = showValidation && sizeMissing;
                     return (
                       <button
                         key={item.value}
@@ -173,20 +220,28 @@ export function PriceCalculator({
                         className={`relative text-left p-5 rounded-2xl border transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#29E3FF] ${
                           active
                             ? 'bg-[#0C2D5E] border-[#29E3FF] shadow-[0_0_0_1px_rgba(41,227,255,0.4),0_14px_30px_rgba(0,102,224,0.28)]'
-                            : 'bg-[#082042]/75 border-white/12 hover:border-[#1B88FF]/60 hover:bg-[#0A264E]'
+                            : invalid
+                              ? 'bg-[#2B1020]/55 border-red-400/90 ring-1 ring-red-400/50 hover:border-red-300'
+                              : 'bg-[#082042]/75 border-white/12 hover:border-[#1B88FF]/60 hover:bg-[#0A264E]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2 mb-3">
                           <Home
                             className={`w-5 h-5 ${
-                              active ? 'text-[#29E3FF]' : 'text-white/55'
+                              active
+                                ? 'text-[#29E3FF]'
+                                : invalid
+                                  ? 'text-red-300'
+                                  : 'text-white/55'
                             }`}
                           />
                           <span
                             className={`inline-flex items-center justify-center w-5 h-5 rounded-full border transition-colors ${
                               active
                                 ? 'bg-[#29E3FF] border-[#29E3FF] text-[#051329]'
-                                : 'border-white/25 bg-transparent'
+                                : invalid
+                                  ? 'border-red-400/80 bg-transparent'
+                                  : 'border-white/25 bg-transparent'
                             }`}
                           >
                             {active && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -207,23 +262,35 @@ export function PriceCalculator({
                     );
                   })}
                 </div>
+                {showValidation && sizeMissing && (
+                  <p className="mt-2 text-xs font-medium text-red-400" role="alert">
+                    Please select your BHK size.
+                  </p>
+                )}
               </div>
 
               {/* Step 2: Property Type */}
               <div ref={step2Ref} className="scroll-mt-24">
                 <div className="flex items-center gap-3 mb-4">
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#0066E0] text-white text-xs font-bold">
+                  <span
+                    className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-white text-xs font-bold transition-colors ${
+                      showValidation && typeMissing ? 'bg-red-500' : 'bg-[#0066E0]'
+                    }`}
+                  >
                     2
                   </span>
                   <h3 className="font-display text-xl font-semibold text-white">
-                    Select property type
+                    Select property type <span className="text-[#7AEFFF]">*</span>
                   </h3>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {TYPES.map((item) => {
                     const active = propertyType === item.value;
-                    const priceForChoice = formatINR(EXACT_PRICING[propertySize][item.value]);
+                    const invalid = showValidation && typeMissing;
+                    const priceForChoice = propertySize
+                      ? formatINR(EXACT_PRICING[propertySize][item.value])
+                      : null;
                     return (
                       <button
                         key={item.value}
@@ -233,20 +300,30 @@ export function PriceCalculator({
                         className={`relative text-left p-5 sm:p-6 rounded-2xl border transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#29E3FF] ${
                           active
                             ? 'bg-[#0C2D5E] border-[#29E3FF] shadow-[0_0_0_1px_rgba(41,227,255,0.4),0_14px_30px_rgba(0,102,224,0.28)]'
-                            : 'bg-[#082042]/75 border-white/12 hover:border-[#1B88FF]/60 hover:bg-[#0A264E]'
+                            : invalid
+                              ? 'bg-[#2B1020]/55 border-red-400/90 ring-1 ring-red-400/50 hover:border-red-300'
+                              : 'bg-[#082042]/75 border-white/12 hover:border-[#1B88FF]/60 hover:bg-[#0A264E]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2 mb-3">
                           {item.icon === 'sofa' ? (
                             <Sofa
                               className={`w-5 h-5 ${
-                                active ? 'text-[#29E3FF]' : 'text-white/55'
+                                active
+                                  ? 'text-[#29E3FF]'
+                                  : invalid
+                                    ? 'text-red-300'
+                                    : 'text-white/55'
                               }`}
                             />
                           ) : (
                             <Building2
                               className={`w-5 h-5 ${
-                                active ? 'text-[#29E3FF]' : 'text-white/55'
+                                active
+                                  ? 'text-[#29E3FF]'
+                                  : invalid
+                                    ? 'text-red-300'
+                                    : 'text-white/55'
                               }`}
                             />
                           )}
@@ -254,7 +331,9 @@ export function PriceCalculator({
                             className={`inline-flex items-center justify-center w-5 h-5 rounded-full border transition-colors ${
                               active
                                 ? 'bg-[#29E3FF] border-[#29E3FF] text-[#051329]'
-                                : 'border-white/25 bg-transparent'
+                                : invalid
+                                  ? 'border-red-400/80 bg-transparent'
+                                  : 'border-white/25 bg-transparent'
                             }`}
                           >
                             {active && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -264,8 +343,8 @@ export function PriceCalculator({
                           <p className="font-display text-xl font-bold text-white">
                             {item.label}
                           </p>
-                          <p className="font-display text-lg font-bold text-[#7AEFFF] tabular-nums">
-                            {priceForChoice}
+                          <p className="font-display text-base font-bold text-[#7AEFFF] tabular-nums">
+                            {priceForChoice ?? 'Select BHK'}
                           </p>
                         </div>
                         <p className="mt-1.5 text-sm text-white/65 leading-snug">
@@ -275,48 +354,129 @@ export function PriceCalculator({
                     );
                   })}
                 </div>
+                {showValidation && typeMissing && (
+                  <p className="mt-2 text-xs font-medium text-red-400" role="alert">
+                    Please select Furnished or Unfurnished.
+                  </p>
+                )}
               </div>
 
-              {/* Step 3: Optional Details to prefill WhatsApp message */}
+              {/* Step 3: Mandatory Address, Date & Book Now Button */}
               <div
                 ref={step3Ref}
                 className="pt-6 border-t border-white/10 scroll-mt-24"
               >
                 <div className="flex items-center gap-3 mb-4">
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#0066E0] text-white text-xs font-bold">
+                  <span
+                    className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-white text-xs font-bold transition-colors ${
+                      showValidation && (addressMissing || dateMissing)
+                        ? 'bg-red-500'
+                        : 'bg-[#0066E0]'
+                    }`}
+                  >
                     3
                   </span>
                   <h3 className="font-display text-xl font-semibold text-white">
-                    Optional booking details
+                    Booking details <span className="text-[#7AEFFF]">*</span>
                   </h3>
                 </div>
-                <p className="text-sm text-white/65 mb-3.5">
-                  Add your location and preferred date to prefill your WhatsApp message, or book directly from your summary.
+                <p className="text-sm text-white/65 mb-4">
+                  Enter your full address and preferred cleaning date to activate your WhatsApp booking.
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                <div className="flex flex-col gap-4">
                   <label className="block">
-                    <span className="block text-xs font-medium text-white/65 mb-1.5">
-                      Location / Area
+                    <span className="block text-xs font-medium text-white/75 mb-1.5">
+                      Full Address <span className="text-[#7AEFFF]">*</span>
                     </span>
                     <input
+                      ref={addressRef}
                       type="text"
+                      required
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
-                      placeholder="e.g. Andheri West, Bandra"
-                      className="w-full px-4 py-3 rounded-xl bg-[#082042] border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#29E3FF] focus:ring-1 focus:ring-[#29E3FF] transition-colors"
+                      placeholder="Flat no., building name, street, area, landmark"
+                      aria-invalid={showValidation && addressMissing}
+                      className={`w-full px-4 py-3 rounded-xl bg-[#082042] border text-sm text-white placeholder:text-white/35 focus:outline-none transition-colors scroll-mt-24 ${
+                        showValidation && addressMissing
+                          ? 'border-red-400 ring-1 ring-red-400/60 focus:border-red-400 focus:ring-red-400'
+                          : 'border-white/15 focus:border-[#29E3FF] focus:ring-1 focus:ring-[#29E3FF]'
+                      }`}
                     />
+                    {showValidation && addressMissing && (
+                      <span className="block mt-1.5 text-xs font-medium text-red-400" role="alert">
+                        Please enter your full address.
+                      </span>
+                    )}
                   </label>
-                  <label className="block">
-                    <span className="block text-xs font-medium text-white/65 mb-1.5">
-                      Preferred Date
-                    </span>
-                    <input
-                      type="date"
-                      value={preferredDate}
-                      onChange={(e) => setPreferredDate(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl bg-[#082042] border border-white/15 text-sm text-white [color-scheme:dark] focus:outline-none focus:border-[#29E3FF] focus:ring-1 focus:ring-[#29E3FF] transition-colors"
-                    />
-                  </label>
+
+                  <div>
+                    <label className="block">
+                      <span className="block text-xs font-medium text-white/75 mb-1.5">
+                        Preferred Cleaning Date <span className="text-[#7AEFFF]">*</span>
+                      </span>
+                      <input
+                        ref={dateRef}
+                        type="date"
+                        required
+                        min={todayISO}
+                        value={preferredDate}
+                        onChange={(e) => setPreferredDate(e.target.value)}
+                        aria-invalid={(showValidation && dateMissing) || isPastDate}
+                        className={`w-full px-4 py-3 rounded-xl bg-[#082042] border text-sm text-white [color-scheme:dark] focus:outline-none transition-colors scroll-mt-24 ${
+                          (showValidation && dateMissing) || isPastDate
+                            ? 'border-red-400 ring-1 ring-red-400/60 focus:border-red-400 focus:ring-red-400'
+                            : 'border-white/15 focus:border-[#29E3FF] focus:ring-1 focus:ring-[#29E3FF]'
+                        }`}
+                      />
+                    </label>
+                    {isPastDate ? (
+                      <p className="mt-1.5 text-xs font-medium text-red-400" role="alert">
+                        Past dates are not allowed. Please select today or a future date.
+                      </p>
+                    ) : (
+                      showValidation &&
+                      dateMissing && (
+                        <p className="mt-1.5 text-xs font-medium text-red-400" role="alert">
+                          Please select your preferred cleaning date.
+                        </p>
+                      )
+                    )}
+
+                    {/* Book Now Button directly below Preferred Cleaning Date */}
+                    <div className="mt-4">
+                      {isComplete ? (
+                        <a
+                          href={whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-shimmer animate-btn-glow w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-full bg-[#0070F3] hover:bg-[#005CE0] text-white font-semibold text-base ring-2 ring-[#29E3FF]/75 transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#29E3FF]"
+                        >
+                          <MessageCircle className="w-5 h-5 text-[#7AEFFF]" />
+                          <span>Book Now</span>
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          aria-disabled="true"
+                          onClick={handleIncompleteClick}
+                          className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-full bg-[#A8D1FC] text-white/95 font-semibold text-base cursor-not-allowed select-none transition-colors hover:bg-[#9CC9FB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                        >
+                          <MessageCircle className="w-5 h-5 text-white/80" />
+                          <span>Book Now</span>
+                        </button>
+                      )}
+
+                      {showValidation && !isComplete && (
+                        <p
+                          role="alert"
+                          className="mt-2.5 text-sm font-medium text-red-400 text-center"
+                        >
+                          Please fill in all required details to book cleaning.
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -340,32 +500,58 @@ export function PriceCalculator({
                 <dl className="mt-6 space-y-3.5 text-sm">
                   <div className="flex items-center justify-between">
                     <dt className="text-[#4A607D]">Selected BHK</dt>
-                    <dd className="font-display font-bold text-[#051329] text-base">
-                      {propertySize}
+                    <dd
+                      className={`font-display text-base ${
+                        propertySize
+                          ? 'font-bold text-[#051329]'
+                          : 'font-medium text-[#7C8FA6]'
+                      }`}
+                    >
+                      {propertySize ?? 'Not selected'}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between">
                     <dt className="text-[#4A607D]">Property Type</dt>
-                    <dd className="font-display font-bold text-[#051329] text-base">
-                      {propertyType}
+                    <dd
+                      className={`font-display text-base ${
+                        propertyType
+                          ? 'font-bold text-[#051329]'
+                          : 'font-medium text-[#7C8FA6]'
+                      }`}
+                    >
+                      {propertyType ?? 'Not selected'}
                     </dd>
                   </div>
-                  {location.trim() && (
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-[#4A607D] shrink-0">Location</dt>
-                      <dd className="font-medium text-[#051329] text-right truncate">
-                        {location.trim()}
-                      </dd>
-                    </div>
-                  )}
-                  {preferredDate && (
-                    <div className="flex items-center justify-between">
-                      <dt className="text-[#4A607D]">Preferred Date</dt>
-                      <dd className="font-medium text-[#051329] tabular-nums">
-                        {preferredDate}
-                      </dd>
-                    </div>
-                  )}
+                  <div className="flex items-start justify-between gap-4">
+                    <dt className="text-[#4A607D] shrink-0">Full Address</dt>
+                    <dd
+                      className={`text-right break-words ${
+                        location.trim()
+                          ? 'font-medium text-[#051329]'
+                          : 'font-medium text-[#7C8FA6]'
+                      }`}
+                    >
+                      {location.trim() || 'Not entered'}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <dt className="text-[#4A607D]">Preferred Date</dt>
+                    <dd
+                      className={`tabular-nums ${
+                        preferredDate && !isPastDate
+                          ? 'font-medium text-[#051329]'
+                          : isPastDate
+                            ? 'font-medium text-red-600'
+                            : 'font-medium text-[#7C8FA6]'
+                      }`}
+                    >
+                      {preferredDate
+                        ? isPastDate
+                          ? 'Invalid past date'
+                          : preferredDate
+                        : 'Not selected'}
+                    </dd>
+                  </div>
                 </dl>
 
                 {/* Total Animated Price */}
@@ -373,12 +559,18 @@ export function PriceCalculator({
                   <span className="text-xs font-semibold text-[#4A607D]">
                     Estimated Cleaning Price
                   </span>
-                  <span
-                    key={`${propertySize}-${propertyType}`}
-                    className="mt-1 font-display text-4xl sm:text-5xl font-extrabold text-[#0052B8] tracking-tight tabular-nums animate-price-pop"
-                  >
-                    {formattedPrice}
-                  </span>
+                  {formattedPrice ? (
+                    <span
+                      key={`${propertySize}-${propertyType}`}
+                      className="mt-1 font-display text-4xl sm:text-5xl font-extrabold text-[#0052B8] tracking-tight tabular-nums animate-price-pop"
+                    >
+                      {formattedPrice}
+                    </span>
+                  ) : (
+                    <span className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#7C8FA6] tracking-tight">
+                      Select options to view price
+                    </span>
+                  )}
                 </div>
 
                 {/* Live WhatsApp Message Preview */}
@@ -386,27 +578,28 @@ export function PriceCalculator({
                   <p className="text-xs font-medium text-[#4A607D] mb-2">
                     WhatsApp message preview
                   </p>
-                  <pre className="p-3.5 rounded-xl bg-[#F4F8FC] border border-[#DCE7F4] text-xs font-sans text-[#1E3554] whitespace-pre-wrap leading-relaxed">
-                    {message}
-                  </pre>
+                  {isComplete ? (
+                    <pre className="p-3.5 rounded-xl bg-[#F4F8FC] border border-[#DCE7F4] text-xs font-sans text-[#1E3554] whitespace-pre-wrap leading-relaxed">
+                      {message}
+                    </pre>
+                  ) : (
+                    <p className="p-3.5 rounded-xl bg-[#F4F8FC] border border-[#DCE7F4] text-xs text-[#6B7E96] leading-relaxed">
+                      Complete all 4 required fields — BHK size, property type, full address, and preferred cleaning date — to unlock your WhatsApp booking message.
+                    </p>
+                  )}
                 </div>
 
-                {/* Actions */}
+                {/* Copy & WhatsApp Number */}
                 <div className="mt-auto pt-6 space-y-3">
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-shimmer w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-full bg-[#0066E0] hover:bg-[#0052B8] text-white font-semibold text-base shadow-[0_12px_28px_rgba(0,102,224,0.34)] transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BCE8]"
-                  >
-                    <MessageCircle className="w-5 h-5 text-[#7AEFFF]" />
-                    <span>Book via WhatsApp</span>
-                  </a>
-
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-[#D8E5F3] bg-white hover:bg-[#F4F8FC] text-[#0A1D37] text-sm font-medium transition-colors cursor-pointer"
+                    disabled={!isComplete}
+                    className={`w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border text-sm font-medium transition-colors ${
+                      isComplete
+                        ? 'border-[#D8E5F3] bg-white hover:bg-[#F4F8FC] text-[#0A1D37] cursor-pointer'
+                        : 'border-[#E5EEF7] bg-[#F8FBFF] text-[#8DA0B8] cursor-not-allowed'
+                    }`}
                   >
                     {copied ? (
                       <>
@@ -415,7 +608,7 @@ export function PriceCalculator({
                       </>
                     ) : (
                       <>
-                        <Copy className="w-4 h-4 text-[#4A607D]" />
+                        <Copy className="w-4 h-4" />
                         <span>Copy booking message</span>
                       </>
                     )}

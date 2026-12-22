@@ -5,8 +5,8 @@ import {
 } from '../data/jalsaData';
 
 interface FloatingWhatsAppProps {
-  propertySize?: PropertySize;
-  propertyType?: PropertyType;
+  propertySize?: PropertySize | null;
+  propertyType?: PropertyType | null;
 }
 
 const DEFAULT_MESSAGE =

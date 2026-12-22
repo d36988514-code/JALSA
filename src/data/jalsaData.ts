@@ -56,7 +56,7 @@ export function buildBookingMessage(params: {
     `Property: ${params.property}`,
     `Property Type: ${params.propertyType}`,
     `Estimated Price: ${price}`,
-    `Location:${loc ? ` ${loc}` : ''}`,
+    `Full Address:${loc ? ` ${loc}` : ''}`,
     `Preferred Date:${date ? ` ${date}` : ''}`,
   ].join('\n');
 }

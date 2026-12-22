@@ -124,11 +124,26 @@
   filter: sepia(0.38) saturate(0.42) brightness(0.72) contrast(0.88) blur(0.5px);
 }
 
+/* Subtle glowing pulse for active booking button */
+@keyframes btnGlow {
+  0%, 100% {
+    box-shadow: 0 0 14px rgba(0, 188, 232, 0.42), 0 10px 26px rgba(0, 102, 224, 0.38);
+  }
+  50% {
+    box-shadow: 0 0 26px rgba(41, 227, 255, 0.72), 0 12px 32px rgba(0, 112, 243, 0.55);
+  }
+}
+
+.animate-btn-glow {
+  animation: btnGlow 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-price-pop {
+  .animate-price-pop,
+  .animate-btn-glow {
     animation: none !important;
   }
   .reveal-hidden {

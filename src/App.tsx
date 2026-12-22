@@ -14,8 +14,8 @@ import { WhyChooseUsSection } from './components/WhyChooseUsSection';
 import type { PropertySize, PropertyType } from './data/jalsaData';
 
 export default function App() {
-  const [propertySize, setPropertySize] = useState<PropertySize>('2 BHK');
-  const [propertyType, setPropertyType] = useState<PropertyType>('Furnished');
+  const [propertySize, setPropertySize] = useState<PropertySize | null>(null);
+  const [propertyType, setPropertyType] = useState<PropertyType | null>(null);
 
   const scrollToPricing = useCallback(() => {
     const el = document.getElementById('pricing');
