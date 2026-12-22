@@ -165,10 +165,19 @@ export function PriceCalculator({
                         <p className="font-display text-2xl font-bold text-white tracking-tight">
                           {item.label}
                         </p>
-                        <p className="mt-1 text-xs text-white/65">{item.detail}</p>
-                        <p className="mt-3 text-xs font-medium text-[#7AEFFF] tabular-nums">
-                          From {rangeLow}
-                        </p>
+                        {item.value === '1 BHK' ? (
+                          <div className="mt-2 space-y-1 text-sm font-medium text-[#7AEFFF] tabular-nums">
+                            <p>Unfurnished: {formatINR(EXACT_PRICING['1 BHK'].Unfurnished)}</p>
+                            <p>Furnished: {formatINR(EXACT_PRICING['1 BHK'].Furnished)}</p>
+                          </div>
+                        ) : (
+                          <>
+                            <p className="mt-1 text-xs text-white/65">{item.detail}</p>
+                            <p className="mt-3 text-xs font-medium text-[#7AEFFF] tabular-nums">
+                              From {rangeLow}
+                            </p>
+                          </>
+                        )}
                       </button>
                     );
                   })}

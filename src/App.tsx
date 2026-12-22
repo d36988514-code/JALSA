@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { CustomerFeedbackSection } from './components/CustomerFeedbackSection';
 import { FaqSection } from './components/FaqSection';
 import { FinalCtaSection } from './components/FinalCtaSection';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
@@ -45,6 +46,8 @@ export default function App() {
         <GallerySection />
 
         <WhyChooseUsSection />
+
+        <CustomerFeedbackSection />
 
         <ReviewsSection />
 
