@@ -15,7 +15,7 @@ import { Reveal } from './Reveal';
 
 export function GallerySection() {
   const [activeSceneId, setActiveSceneId] =
-    useState<ComparisonScene['id']>('kitchen');
+    useState<ComparisonScene['id']>('bungalow');
   const [sliderPercent, setSliderPercent] = useState(50);
   const [dragging, setDragging] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -147,7 +147,7 @@ export function GallerySection() {
                 alt={`${activeScene.alt} - After cleaning`}
                 draggable={false}
                 referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover"
+                className={`absolute inset-0 w-full h-full object-cover ${activeScene.objectPosition}`}
               />
 
               {/* Subtle cool daylight polish on After side */}
@@ -166,7 +166,7 @@ export function GallerySection() {
                   alt={`${activeScene.alt} - Before cleaning`}
                   draggable={false}
                   referrerPolicy="no-referrer"
-                  className={`absolute inset-0 w-full h-full object-cover ${activeScene.filterClass}`}
+                  className={`absolute inset-0 w-full h-full object-cover ${activeScene.objectPosition} ${activeScene.filterClass}`}
                 />
 
                 {/* Authentic dull haze, grime & smudge tint overlay */}
@@ -174,9 +174,9 @@ export function GallerySection() {
                   className="absolute inset-0"
                   style={{
                     background:
-                      activeScene.overlayStyle === 'kitchen'
+                      activeScene.overlayStyle === 'bungalow'
                         ? 'radial-gradient(circle at 28% 58%, rgba(92,72,42,0.42) 0%, transparent 45%), radial-gradient(circle at 65% 42%, rgba(78,62,38,0.34) 0%, transparent 38%), linear-gradient(180deg, rgba(64,56,42,0.28) 0%, rgba(58,48,34,0.46) 100%)'
-                        : activeScene.overlayStyle === 'bathroom'
+                        : activeScene.overlayStyle === 'flat'
                         ? 'radial-gradient(circle at 26% 45%, rgba(185,192,188,0.46) 0%, transparent 42%), radial-gradient(circle at 72% 62%, rgba(112,118,108,0.36) 0%, transparent 40%), linear-gradient(180deg, rgba(72,78,76,0.28) 0%, rgba(62,68,66,0.42) 100%)'
                         : 'radial-gradient(circle at 38% 54%, rgba(96,82,62,0.44) 0%, transparent 44%), radial-gradient(circle at 70% 72%, rgba(84,70,52,0.35) 0%, transparent 38%), linear-gradient(180deg, rgba(68,62,52,0.26) 0%, rgba(54,48,38,0.44) 100%)',
                   }}
@@ -256,22 +256,20 @@ export function GallerySection() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
             {GALLERY_ITEMS.map((item, idx) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setLightboxIndex(idx)}
-                className={`group relative overflow-hidden rounded-2xl bg-[#082042] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066E0] aspect-[4/3] ${
-                  item.spanClass ? `${item.spanClass} md:aspect-[16/9]` : ''
-                }`}
+                className="group relative overflow-hidden rounded-2xl bg-[#082042] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066E0] aspect-[4/3]"
               >
                 <img
                   src={item.image}
                   alt={item.alt}
                   loading="lazy"
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  className={`w-full h-full object-cover ${item.objectPosition} transition-transform duration-500 ease-out group-hover:scale-105`}
                 />
                 <div
                   className="absolute inset-0 bg-gradient-to-t from-[#051329]/85 via-[#051329]/15 to-transparent opacity-75 group-hover:opacity-95 transition-opacity duration-300"

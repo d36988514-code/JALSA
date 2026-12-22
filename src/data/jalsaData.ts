@@ -1,4 +1,4 @@
-export type PropertySize = '1 BHK' | '2 BHK' | '3 BHK';
+export type PropertySize = '1 BHK' | '2 BHK' | '3 BHK' | '4 BHK';
 export type PropertyType = 'Unfurnished' | 'Furnished';
 
 export const BRAND_LOGO_URL =
@@ -11,12 +11,10 @@ export const WHATSAPP_NUMBER_DISPLAY = '+91 93264 54963';
 export const WHATSAPP_NUMBER_RAW = '919326454963';
 
 export const MEDIA = {
-  heroLiving: '/src/assets/images/hero_spotless_home_1797924622632.jpg',
-  deepCleaning: '/src/assets/images/service_deep_cleaning_1797924624400.jpg',
-  kitchenCleaning: '/src/assets/images/service_kitchen_cleaning_1797924622433.jpg',
-  bathroomCleaning: '/src/assets/images/service_bathroom_cleaning_1797924621550.jpg',
-  sofaCleaning: '/src/assets/images/service_sofa_cleaning_1797924623926.jpg',
-  moveInCleaning: '/src/assets/images/service_movein_cleaning_1797924622922.jpg',
+  bungalowCleaning: '/assets/services/bungalow-cleaning.jpg',
+  flatDeepCleaning: '/assets/services/flat-deep-cleaning.jpg',
+  restaurantCleaning: '/assets/services/restaurant-cleaning.jpg',
+  commercialCleaning: '/assets/services/commercial-cleaning.jpg',
 } as const;
 
 export const EXACT_PRICING: Record<PropertySize, Record<PropertyType, number>> = {
@@ -25,12 +23,16 @@ export const EXACT_PRICING: Record<PropertySize, Record<PropertyType, number>> =
     Furnished: 4200,
   },
   '2 BHK': {
-    Unfurnished: 5500,
-    Furnished: 6499,
+    Unfurnished: 5000,
+    Furnished: 6000,
   },
   '3 BHK': {
-    Unfurnished: 6999,
-    Furnished: 7999,
+    Unfurnished: 6500,
+    Furnished: 7500,
+  },
+  '4 BHK': {
+    Unfurnished: 7500,
+    Furnished: 8999,
   },
 };
 
@@ -71,125 +73,126 @@ export interface ServiceItem {
   highlights: string[];
   image: string;
   imageAlt: string;
+  objectPosition: string;
   enquiryMessage: string;
 }
 
 export const SERVICES: ServiceItem[] = [
   {
-    id: 'home-cleaning',
+    id: 'bungalow-cleaning',
     index: '01',
-    title: 'Home Cleaning',
+    title: 'Bungalow Cleaning',
     shortDesc:
-      'Complete room-by-room sweeping, mopping, dusting, and surface care tailored for crisp everyday freshness.',
-    highlights: ['Floor scrubbing & polishing', 'Furniture & shelf dusting', 'Door, switchboard & fan wiping'],
-    image: MEDIA.heroLiving,
-    imageAlt: 'Spotless sunlit modern living room with polished marble floor',
+      'Thorough multi-floor cleaning for independent bungalows and villas, covering spacious halls, bedrooms, staircases, balconies, and exteriors.',
+    highlights: [
+      'Full floor scrubbing & marble care',
+      'Staircases, railings & high ceilings',
+      'Balconies, glass panels & living spaces',
+    ],
+    image: MEDIA.bungalowCleaning,
+    imageAlt: 'Spacious spotless modern Indian bungalow living hall with polished marble floor',
+    objectPosition: 'object-center',
     enquiryMessage:
-      'Hello Jalsa Home Cleaning, I would like to enquire about Home Cleaning services. Please share availability.',
+      'Hello Jalsa Home Cleaning, I would like to enquire about Bungalow Cleaning services. Please share availability.',
   },
   {
-    id: 'deep-cleaning',
+    id: 'flat-deep-cleaning',
     index: '02',
-    title: 'Deep Cleaning',
+    title: 'Flat Deep Cleaning',
     shortDesc:
-      'Intensive top-to-bottom sanitization targeting hidden dust, corners, window tracks, fixtures, and stubborn buildup.',
-    highlights: ['Window tracks & glass detailing', 'High-reach ceiling & vent cleaning', 'Thorough baseboard scrubbing'],
-    image: MEDIA.deepCleaning,
-    imageAlt: 'Professional cleaner wiping a sunlit marble table with a blue microfiber cloth',
+      'Complete top-to-bottom deep cleaning for 1 BHK to 4 BHK apartments targeting hidden dust, window tracks, floors, and hard-to-reach corners.',
+    highlights: [
+      'Room-by-room floor & corner deep clean',
+      'Window tracks, grills & glass wiping',
+      'Fans, switchboards & fixture detailing',
+    ],
+    image: MEDIA.flatDeepCleaning,
+    imageAlt: 'Two uniformed cleaning professionals vacuuming and mopping a modern flat living room',
+    objectPosition: 'object-[center_62%]',
     enquiryMessage:
-      'Hello Jalsa Home Cleaning, I would like to enquire about Deep Cleaning services. Please share availability.',
+      'Hello Jalsa Home Cleaning, I would like to enquire about Flat Deep Cleaning services. Please share availability.',
   },
   {
-    id: 'kitchen-cleaning',
+    id: 'restaurant-cleaning',
     index: '03',
-    title: 'Kitchen Cleaning',
+    title: 'Restaurant Cleaning',
     shortDesc:
-      'Focused degreasing and sanitization for countertops, sinks, backsplashes, cabinets, and stainless steel surfaces.',
-    highlights: ['Oil & grease removal on tiles', 'Countertop & sink sanitization', 'Exterior chimney & cabinet wipe'],
-    image: MEDIA.kitchenCleaning,
-    imageAlt: 'Sparkling modern kitchen with polished quartz counters and stainless steel hood',
+      'Dependable hygiene and sanitization for dining areas, tables, seating, service counters, floors, and glass storefronts.',
+    highlights: [
+      'Dining table & seating sanitization',
+      'Floor mopping & high-traffic degreasing',
+      'Front glass doors & wash area upkeep',
+    ],
+    image: MEDIA.restaurantCleaning,
+    imageAlt: 'Two restaurant staff members cleaning and wiping dining tables with microfiber cloths',
+    objectPosition: 'object-center',
     enquiryMessage:
-      'Hello Jalsa Home Cleaning, I would like to enquire about Kitchen Cleaning services. Please share availability.',
+      'Hello Jalsa Home Cleaning, I would like to enquire about Restaurant Cleaning services. Please share availability.',
   },
   {
-    id: 'bathroom-cleaning',
+    id: 'commercial-cleaning',
     index: '04',
-    title: 'Bathroom Cleaning',
+    title: 'Commercial Cleaning',
     shortDesc:
-      'Restorative descaling and disinfection for glass shower partitions, chrome taps, tiles, grout lines, and vanities.',
-    highlights: ['Hard-water stain descaling', 'Tile & grout scrubbing', 'Mirror, sink & glass polishing'],
-    image: MEDIA.bathroomCleaning,
-    imageAlt: 'Spotless luxury bathroom with clear glass shower enclosure and folded navy towels',
+      'Scheduled and one-time deep cleaning for offices, showrooms, retail outlets, and commercial building facades and glass.',
+    highlights: [
+      'Glass facade & partition cleaning',
+      'Workstation, lobby & corridor care',
+      'Flexible off-hours commercial scheduling',
+    ],
+    image: MEDIA.commercialCleaning,
+    imageAlt: 'Professional cleaners in blue uniforms cleaning exterior glass windows of a commercial building',
+    objectPosition: 'object-[center_34%]',
     enquiryMessage:
-      'Hello Jalsa Home Cleaning, I would like to enquire about Bathroom Cleaning services. Please share availability.',
-  },
-  {
-    id: 'sofa-cleaning',
-    index: '05',
-    title: 'Sofa Cleaning',
-    shortDesc:
-      'Fabric-safe upholstery refresh to lift settled dust, light stains, and odors so seating feels renewed and soft.',
-    highlights: ['Gentle deep vacuuming', 'Fabric-friendly spot care', 'Cushion & seam detailing'],
-    image: MEDIA.sofaCleaning,
-    imageAlt: 'Freshly cleaned modern grey fabric sofa with navy and ice-blue cushions',
-    enquiryMessage:
-      'Hello Jalsa Home Cleaning, I would like to enquire about Sofa Cleaning services. Please share availability.',
-  },
-  {
-    id: 'move-in-out',
-    index: '06',
-    title: 'Move-in & Move-out Cleaning',
-    shortDesc:
-      'Spotless turnover cleaning for empty apartments before handover or welcoming you into a fresh new home.',
-    highlights: ['Empty wardrobe & cabinet wipe', 'Full tile & balcony washing', 'Glass sliding doors & sills'],
-    image: MEDIA.moveInCleaning,
-    imageAlt: 'Gleaming empty modern unfurnished apartment with mirror-polished floors',
-    enquiryMessage:
-      'Hello Jalsa Home Cleaning, I would like to enquire about Move-in & Move-out Cleaning services. Please share availability.',
+      'Hello Jalsa Home Cleaning, I would like to enquire about Commercial Cleaning services. Please share availability.',
   },
 ];
 
 export interface ComparisonScene {
-  id: 'kitchen' | 'bathroom' | 'sofa';
+  id: 'bungalow' | 'flat' | 'restaurant';
   label: string;
   title: string;
   description: string;
   image: string;
+  objectPosition: string;
   filterClass: string;
-  overlayStyle: 'kitchen' | 'bathroom' | 'sofa';
+  overlayStyle: 'bungalow' | 'flat' | 'restaurant';
   alt: string;
 }
 
 export const COMPARISON_SCENES: ComparisonScene[] = [
   {
-    id: 'kitchen',
-    label: 'Kitchen',
-    title: 'Kitchen Surface & Degreasing Transformation',
-    description: 'From dull grease haze and smudged tiles to crisp quartz shine and spotless stainless steel.',
-    image: MEDIA.kitchenCleaning,
-    filterClass: 'before-filter-kitchen',
-    overlayStyle: 'kitchen',
-    alt: 'Before and after kitchen cleaning comparison',
+    id: 'bungalow',
+    label: 'Bungalow',
+    title: 'Bungalow Hall & Marble Floor Renewal',
+    description: 'From dull dusty surfaces to a crisp, mirror-clean modern Indian bungalow living hall.',
+    image: MEDIA.bungalowCleaning,
+    objectPosition: 'object-center',
+    filterClass: 'before-filter-bungalow',
+    overlayStyle: 'bungalow',
+    alt: 'Before and after bungalow hall cleaning comparison',
   },
   {
-    id: 'bathroom',
-    label: 'Bathroom',
-    title: 'Glass Partition & Marble Descaling',
-    description: 'Removing cloudy hard-water spots and dull soap film to restore crystal-clear spa brilliance.',
-    image: MEDIA.bathroomCleaning,
-    filterClass: 'before-filter-bathroom',
-    overlayStyle: 'bathroom',
-    alt: 'Before and after bathroom cleaning comparison',
+    id: 'flat',
+    label: 'Flat Deep Clean',
+    title: 'Apartment Floor & Surface Deep Clean',
+    description: 'Removing settled dust and dull surface film to leave every room bright and refreshed.',
+    image: MEDIA.flatDeepCleaning,
+    objectPosition: 'object-[center_62%]',
+    filterClass: 'before-filter-flat',
+    overlayStyle: 'flat',
+    alt: 'Before and after flat deep cleaning comparison',
   },
   {
-    id: 'sofa',
-    label: 'Living & Sofa',
-    title: 'Upholstery & Floor Brightness Renewal',
-    description: 'Lifting settled dust and dull surface film so cushions, rugs, and wooden floors feel fresh again.',
-    image: MEDIA.sofaCleaning,
-    filterClass: 'before-filter-sofa',
-    overlayStyle: 'sofa',
-    alt: 'Before and after living room sofa cleaning comparison',
+    id: 'restaurant',
+    label: 'Restaurant',
+    title: 'Dining Room & Table Sanitization',
+    description: 'Keeping restaurant dining tables, chairs, and floors spotless and welcoming for guests.',
+    image: MEDIA.restaurantCleaning,
+    objectPosition: 'object-center',
+    filterClass: 'before-filter-restaurant',
+    overlayStyle: 'restaurant',
+    alt: 'Before and after restaurant cleaning comparison',
   },
 ];
 
@@ -198,54 +201,43 @@ export interface GalleryItem {
   title: string;
   category: string;
   image: string;
+  objectPosition: string;
   alt: string;
   spanClass?: string;
 }
 
 export const GALLERY_ITEMS: GalleryItem[] = [
   {
-    id: 'g-living',
-    title: 'Sunlit Living Room Polish',
-    category: 'Home Cleaning',
-    image: MEDIA.heroLiving,
-    alt: 'Spotless sunlit living room with mirror-polished marble floor',
-    spanClass: 'md:col-span-2',
+    id: 'g-bungalow',
+    title: 'Spacious Indian Bungalow Living Hall',
+    category: 'Bungalow Cleaning',
+    image: MEDIA.bungalowCleaning,
+    objectPosition: 'object-center',
+    alt: 'Spotless modern Indian bungalow living hall with polished marble floor',
   },
   {
-    id: 'g-kitchen',
-    title: 'Modern Quartz Kitchen Care',
-    category: 'Kitchen Cleaning',
-    image: MEDIA.kitchenCleaning,
-    alt: 'Freshly cleaned modern kitchen island and stainless hood',
+    id: 'g-flat',
+    title: 'Flat Deep Cleaning Team in Action',
+    category: 'Flat Deep Cleaning',
+    image: MEDIA.flatDeepCleaning,
+    objectPosition: 'object-[center_62%]',
+    alt: 'Two uniformed cleaners vacuuming and mopping a modern flat living room',
   },
   {
-    id: 'g-bathroom',
-    title: 'Crystal Glass Shower Finish',
-    category: 'Bathroom Cleaning',
-    image: MEDIA.bathroomCleaning,
-    alt: 'Sparkling marble bathroom with clear glass enclosure',
+    id: 'g-restaurant',
+    title: 'Restaurant Dining Area Care',
+    category: 'Restaurant Cleaning',
+    image: MEDIA.restaurantCleaning,
+    objectPosition: 'object-center',
+    alt: 'Two staff members wiping down restaurant dining tables with microfiber cloths',
   },
   {
-    id: 'g-deep',
-    title: 'Detail-Focused Surface Care',
-    category: 'Deep Cleaning',
-    image: MEDIA.deepCleaning,
-    alt: 'Uniformed cleaner wiping marble dining surface with cyan microfiber cloth',
-  },
-  {
-    id: 'g-sofa',
-    title: 'Refreshed Fabric Seating',
-    category: 'Sofa Cleaning',
-    image: MEDIA.sofaCleaning,
-    alt: 'Spotless light grey fabric sofa with deep navy pillows',
-  },
-  {
-    id: 'g-movein',
-    title: 'Ready-to-Move Vacant Suite',
-    category: 'Move-in & Move-out',
-    image: MEDIA.moveInCleaning,
-    alt: 'Empty modern apartment with gleaming porcelain floors and large balcony windows',
-    spanClass: 'md:col-span-2',
+    id: 'g-commercial',
+    title: 'Commercial Building Glass Care',
+    category: 'Commercial Cleaning',
+    image: MEDIA.commercialCleaning,
+    objectPosition: 'object-[center_34%]',
+    alt: 'Professional cleaners washing exterior glass windows of a commercial office building',
   },
 ];
 
@@ -264,7 +256,7 @@ export const WHY_CHOOSE_ITEMS: WhyItem[] = [
   {
     id: 'affordable',
     title: 'Affordable Pricing',
-    description: 'Straightforward flat rates for 1 BHK, 2 BHK, and 3 BHK homes with zero hidden charges or surprises.',
+    description: 'Straightforward flat rates for 1 BHK, 2 BHK, 3 BHK, and 4 BHK homes with zero hidden charges or surprises.',
   },
   {
     id: 'reliable',
@@ -299,7 +291,7 @@ export const PLACEHOLDER_REVIEWS: ReviewItem[] = [
     property: '2 BHK · Furnished',
     rating: 5,
     comment:
-      'Sample testimonial: Replace with a real client review highlighting kitchen degreasing, punctual arrival, and spotless living room floors.',
+      'Sample testimonial: Replace with a real client review highlighting punctual arrival and spotless living hall floors.',
     isPlaceholder: true,
   },
   {
@@ -308,7 +300,7 @@ export const PLACEHOLDER_REVIEWS: ReviewItem[] = [
     property: '3 BHK · Unfurnished',
     rating: 5,
     comment:
-      'Sample testimonial: Replace with a real move-in cleaning review sharing how fresh the empty apartment looked before moving furniture in.',
+      'Sample testimonial: Replace with a real flat deep cleaning review sharing how fresh the apartment looked after the visit.',
     isPlaceholder: true,
   },
   {
@@ -317,7 +309,7 @@ export const PLACEHOLDER_REVIEWS: ReviewItem[] = [
     property: '1 BHK · Furnished',
     rating: 5,
     comment:
-      'Sample testimonial: Replace with a real client quote about bathroom descaling, transparent pricing, and quick WhatsApp booking.',
+      'Sample testimonial: Replace with a real client quote about thorough cleaning, transparent pricing, and quick WhatsApp booking.',
     isPlaceholder: true,
   },
   {
@@ -335,7 +327,7 @@ export const PLACEHOLDER_REVIEWS: ReviewItem[] = [
     property: '3 BHK · Furnished',
     rating: 5,
     comment:
-      'Sample testimonial: Replace with actual customer experience mentioning sofa refresh results and courteous staff.',
+      'Sample testimonial: Replace with actual customer experience mentioning bungalow cleaning results and courteous staff.',
     isPlaceholder: true,
   },
 ];
@@ -353,7 +345,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'faq-book',
     question: 'How can I book a cleaning?',
     answer:
-      'Select your home size (1 BHK, 2 BHK, or 3 BHK) and property type (Furnished or Unfurnished) in the Price Calculator above. Click "Book via WhatsApp" to send your prefilled request directly to our team, and we will confirm your slot promptly.',
+      'Select your home size (1 BHK, 2 BHK, 3 BHK, or 4 BHK) and property type (Furnished or Unfurnished) in the Price Calculator above. Click "Book via WhatsApp" to send your prefilled request directly to our team, and we will confirm your slot promptly.',
   },
   {
     id: 'faq-price',
@@ -366,13 +358,13 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'faq-furnished',
     question: 'Do you provide furnished home cleaning?',
     answer:
-      'Yes. We provide complete furnished home cleaning for 1 BHK (₹4,200), 2 BHK (₹6,499), and 3 BHK (₹7,999) homes, taking careful attention around furniture, shelves, sofas, wardrobes, and household fixtures.',
+      'Yes. We provide complete furnished home cleaning for 1 BHK (₹4,200), 2 BHK (₹6,000), 3 BHK (₹7,500), and 4 BHK (₹8,999) homes, taking careful attention around furniture, shelves, sofas, wardrobes, and household fixtures.',
   },
   {
     id: 'faq-unfurnished',
     question: 'Do you provide unfurnished home cleaning?',
     answer:
-      'Yes. We provide unfurnished home cleaning ideal for move-in, move-out, or newly handed-over apartments: 1 BHK (₹3,500), 2 BHK (₹5,500), and 3 BHK (₹6,999).',
+      'Yes. We provide unfurnished home cleaning ideal for move-in, move-out, or newly handed-over apartments: 1 BHK (₹3,500), 2 BHK (₹5,000), 3 BHK (₹6,500), and 4 BHK (₹7,500).',
   },
   {
     id: 'faq-contact',

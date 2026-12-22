@@ -112,15 +112,15 @@
 }
 
 /* Before image authentic grime/dull overlay for comparison slider */
-.before-filter-kitchen {
+.before-filter-bungalow {
   filter: sepia(0.32) saturate(0.55) brightness(0.76) contrast(0.9) blur(0.6px);
 }
 
-.before-filter-bathroom {
+.before-filter-flat {
   filter: sepia(0.24) saturate(0.45) brightness(0.74) contrast(0.86) blur(0.8px);
 }
 
-.before-filter-sofa {
+.before-filter-restaurant {
   filter: sepia(0.38) saturate(0.42) brightness(0.72) contrast(0.88) blur(0.5px);
 }
 

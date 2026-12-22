@@ -31,7 +31,7 @@ export function Footer() {
               </span>
             </a>
             <p className="mt-4 text-sm text-white/65 leading-relaxed max-w-xs">
-              Professional home cleaning services delivering spotless kitchens, bathrooms, sofas, and complete residential care.
+              Professional bungalow, flat deep, restaurant, and commercial cleaning services with transparent pricing.
             </p>
           </div>
 

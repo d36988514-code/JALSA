@@ -27,11 +27,11 @@ export function ServicesSection({ onCalculateClick }: ServicesSectionProps) {
           </div>
         </Reveal>
 
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-8">
+        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-7 lg:gap-8">
           {SERVICES.map((service, idx) => {
             const waUrl = buildWhatsAppUrl(service.enquiryMessage);
             return (
-              <Reveal key={service.id} delay={(idx % 3) * 80} className="h-full">
+              <Reveal key={service.id} delay={(idx % 2) * 80} className="h-full">
                 <article className="group h-full flex flex-col rounded-2xl bg-white border border-[#DCE7F4] overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-[#0066E0]/40 hover:shadow-[0_18px_40px_rgba(5,19,41,0.09)]">
                   {/* Image Header */}
                   <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#082042] to-[#0052B8]">
@@ -40,7 +40,7 @@ export function ServicesSection({ onCalculateClick }: ServicesSectionProps) {
                       alt={service.imageAlt}
                       loading="lazy"
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      className={`w-full h-full object-cover ${service.objectPosition} transition-transform duration-500 ease-out group-hover:scale-105`}
                     />
                     <div
                       className="absolute inset-0 bg-gradient-to-t from-[#051329]/55 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-300"

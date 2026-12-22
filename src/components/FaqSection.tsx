@@ -10,7 +10,7 @@ import {
 } from '../data/jalsaData';
 import { Reveal } from './Reveal';
 
-const SIZES: PropertySize[] = ['1 BHK', '2 BHK', '3 BHK'];
+const SIZES: PropertySize[] = ['1 BHK', '2 BHK', '3 BHK', '4 BHK'];
 
 export function FaqSection() {
   const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0].id);

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Check,
   Copy,
@@ -30,6 +30,7 @@ const SIZES: { value: PropertySize; label: string; detail: string }[] = [
   { value: '1 BHK', label: '1 BHK', detail: 'Compact apartment' },
   { value: '2 BHK', label: '2 BHK', detail: 'Standard family home' },
   { value: '3 BHK', label: '3 BHK', detail: 'Spacious residence' },
+  { value: '4 BHK', label: '4 BHK', detail: 'Large luxury home' },
 ];
 
 const TYPES: {
@@ -61,6 +62,36 @@ export function PriceCalculator({
   const [location, setLocation] = useState('');
   const [preferredDate, setPreferredDate] = useState('');
   const [copied, setCopied] = useState(false);
+
+  const step2Ref = useRef<HTMLDivElement | null>(null);
+  const step3Ref = useRef<HTMLDivElement | null>(null);
+
+  const scrollToStep = (el: HTMLElement | null) => {
+    if (!el) return;
+    window.setTimeout(() => {
+      const header = document.querySelector('header');
+      const headerHeight = header ? header.getBoundingClientRect().height : 72;
+      const offset = headerHeight + 16;
+      const targetTop = el.getBoundingClientRect().top + window.scrollY - offset;
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: prefersReduced ? 'auto' : 'smooth',
+      });
+    }, 90);
+  };
+
+  const handleSelectSize = (size: PropertySize) => {
+    onChangeSize(size);
+    scrollToStep(step2Ref.current);
+  };
+
+  const handleSelectType = (type: PropertyType) => {
+    onChangeType(type);
+    scrollToStep(step3Ref.current);
+  };
 
   const totalPrice = EXACT_PRICING[propertySize][propertyType];
   const formattedPrice = formatINR(totalPrice);
@@ -130,15 +161,14 @@ export function PriceCalculator({
                   </h3>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {SIZES.map((item) => {
                     const active = propertySize === item.value;
-                    const rangeLow = formatINR(EXACT_PRICING[item.value].Unfurnished);
                     return (
                       <button
                         key={item.value}
                         type="button"
-                        onClick={() => onChangeSize(item.value)}
+                        onClick={() => handleSelectSize(item.value)}
                         aria-pressed={active}
                         className={`relative text-left p-5 rounded-2xl border transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#29E3FF] ${
                           active
@@ -165,19 +195,14 @@ export function PriceCalculator({
                         <p className="font-display text-2xl font-bold text-white tracking-tight">
                           {item.label}
                         </p>
-                        {item.value === '1 BHK' ? (
-                          <div className="mt-2 space-y-1 text-sm font-medium text-[#7AEFFF] tabular-nums">
-                            <p>Unfurnished: {formatINR(EXACT_PRICING['1 BHK'].Unfurnished)}</p>
-                            <p>Furnished: {formatINR(EXACT_PRICING['1 BHK'].Furnished)}</p>
-                          </div>
-                        ) : (
-                          <>
-                            <p className="mt-1 text-xs text-white/65">{item.detail}</p>
-                            <p className="mt-3 text-xs font-medium text-[#7AEFFF] tabular-nums">
-                              From {rangeLow}
-                            </p>
-                          </>
-                        )}
+                        <div className="mt-2 space-y-1 text-sm font-medium text-[#7AEFFF] tabular-nums">
+                          <p>
+                            Unfurnished: {formatINR(EXACT_PRICING[item.value].Unfurnished)}
+                          </p>
+                          <p>
+                            Furnished: {formatINR(EXACT_PRICING[item.value].Furnished)}
+                          </p>
+                        </div>
                       </button>
                     );
                   })}
@@ -185,7 +210,7 @@ export function PriceCalculator({
               </div>
 
               {/* Step 2: Property Type */}
-              <div>
+              <div ref={step2Ref} className="scroll-mt-24">
                 <div className="flex items-center gap-3 mb-4">
                   <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#0066E0] text-white text-xs font-bold">
                     2
@@ -203,7 +228,7 @@ export function PriceCalculator({
                       <button
                         key={item.value}
                         type="button"
-                        onClick={() => onChangeType(item.value)}
+                        onClick={() => handleSelectType(item.value)}
                         aria-pressed={active}
                         className={`relative text-left p-5 sm:p-6 rounded-2xl border transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#29E3FF] ${
                           active
@@ -252,10 +277,21 @@ export function PriceCalculator({
                 </div>
               </div>
 
-              {/* Optional Details to prefill WhatsApp message */}
-              <div className="pt-2 border-t border-white/10">
-                <p className="text-sm font-medium text-white/80 mb-3.5">
-                  Optional details for your WhatsApp message
+              {/* Step 3: Optional Details to prefill WhatsApp message */}
+              <div
+                ref={step3Ref}
+                className="pt-6 border-t border-white/10 scroll-mt-24"
+              >
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#0066E0] text-white text-xs font-bold">
+                    3
+                  </span>
+                  <h3 className="font-display text-xl font-semibold text-white">
+                    Optional booking details
+                  </h3>
+                </div>
+                <p className="text-sm text-white/65 mb-3.5">
+                  Add your location and preferred date to prefill your WhatsApp message, or book directly from your summary.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <label className="block">
