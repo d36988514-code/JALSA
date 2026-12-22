@@ -188,7 +188,7 @@ export function PriceCalculator({
           </div>
         </Reveal>
 
-        <Reveal delay={100}>
+        <div>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             {/* Left Selection Controls */}
             <div className="lg:col-span-7 flex flex-col gap-9">
@@ -682,7 +682,7 @@ export function PriceCalculator({
               </table>
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

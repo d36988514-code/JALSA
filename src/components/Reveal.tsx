@@ -18,7 +18,16 @@ export function Reveal({ children, className = '', delay = 0 }: RevealProps) {
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (prefersReduced) {
+    if (
+      prefersReduced ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      setVisible(true);
+      return;
+    }
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
       setVisible(true);
       return;
     }
@@ -32,7 +41,7 @@ export function Reveal({ children, className = '', delay = 0 }: RevealProps) {
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -36px 0px' }
+      { threshold: 0, rootMargin: '0px 0px -8px 0px' }
     );
 
     observer.observe(el);
